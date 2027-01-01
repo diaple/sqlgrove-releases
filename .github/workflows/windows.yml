@@ -1,0 +1,23 @@
+# Instala la versión publicada en un Windows de GitHub, la abre, la usa con un MySQL local, la actualiza y la
+# desinstala. Solo en este repositorio, que es público: aquí las máquinas estándar son gratis. No guarda artefactos.
+name: Windows
+
+on:
+  push:
+    branches: [claude/project-thread-vxlsdx]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    # La condición evita gastar minutos si algún día el repositorio deja de ser público.
+    if: ${{ !github.event.repository.private }}
+    runs-on: windows-2025
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: npm install --no-save --no-package-lock --ignore-scripts playwright-core@1.66.1
+      - run: node windows/check.mjs 0.12.0 0.11.0
