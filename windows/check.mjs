@@ -18,8 +18,13 @@ const windows = process.platform === 'win32';
 const work = await mkdtemp(join(tmpdir(), 'sqlgrove-'));
 const results = [];
 
+// El PSModulePath de PowerShell 7, que es quien lanza los pasos, rompe los módulos de este. Y un proceso que no está
+// no es un fallo: solo lo son los errores que paran.
 const ps = (script) =>
-  execFileSync('powershell', ['-NoProfile', '-Command', `$ErrorActionPreference='Stop'; ${script}`], { encoding: 'utf8' }).trim();
+  execFileSync('powershell', ['-NoProfile', '-Command', `$ErrorActionPreference='Stop'; ${script}; exit 0`], {
+    encoding: 'utf8',
+    env: Object.fromEntries(Object.entries(process.env).filter(([name]) => name.toLowerCase() !== 'psmodulepath')),
+  }).trim();
 async function until(what, check, seconds = 60) {
   for (const end = Date.now() + seconds * 1000; Date.now() < end; await sleep(500)) {
     const value = await check();
